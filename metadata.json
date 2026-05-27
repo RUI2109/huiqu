@@ -1,0 +1,6 @@
+{
+  "name": "灰区",
+  "description": "《灰区》是一款深刻的高中生犯罪与心理抉择互动叙事小说。在这里，你将扮演16岁的高中生，在家庭和学校的双重重压下做出艰难的选择，你的每一次决定都将改变道德感、友情、风险值与心理压力，并在无形中导向截然不同的宿命印记。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
