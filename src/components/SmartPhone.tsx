@@ -5,18 +5,19 @@
 
 import React, { useState, useEffect } from "react";
 import { MessageSquare, Phone, Send, Info, Wifi, Battery, CheckCheck, ShieldAlert } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
 
 interface SmartPhoneProps {
   currentNodeId: string;
   activeSpeaker?: string;
   currentText?: string;
+  lang?: "zh" | "en";
 }
 
 interface Message {
   id: string;
   sender: "阿凯" | "母亲" | "你";
-  text: string;
+  textZh: string;
+  textEn: string;
   time: string;
   isRead: boolean;
   status?: "delivered" | "read";
@@ -25,15 +26,19 @@ interface Message {
 export const SmartPhone: React.FC<SmartPhoneProps> = ({
   currentNodeId,
   activeSpeaker,
-  currentText
+  currentText,
+  lang = "zh"
 }) => {
+  const isEn = lang === "en";
   const [activeContact, setActiveContact] = useState<"阿凯" | "母亲">("阿凯");
+  
   const [chatHistories, setChatHistories] = useState<Record<"阿凯" | "母亲", Message[]>>({
     "阿凯": [
       {
         id: "k1",
         sender: "阿凯",
-        text: "晚上放学别急着走，等我一下。",
+        textZh: "晚上放学别急着走，等我一下。",
+        textEn: "Don't leave too quickly after school, wait for me.",
         time: "17:12",
         isRead: true,
         status: "read"
@@ -41,7 +46,8 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
       {
         id: "k2",
         sender: "阿凯",
-        text: "缺钱吗？带你弄点现成花销。",
+        textZh: "缺钱吗？带你弄点现成花销。",
+        textEn: "Short on cash? Let me get you some quick spending money.",
         time: "17:15",
         isRead: true,
         status: "read"
@@ -51,7 +57,8 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
       {
         id: "m1",
         sender: "母亲",
-        text: "这个月生活费省点花，我最近手头不太宽裕。",
+        textZh: "这个月生活费省点花，我最近手头不太宽裕。",
+        textEn: "Spend the allowance wisely this month. Cash is tight lately.",
         time: "11:20",
         isRead: true,
         status: "read"
@@ -59,7 +66,8 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
       {
         id: "m2",
         sender: "母亲",
-        text: "不要老往外面跑，少惹你爸生气。",
+        textZh: "不要老往外面跑，少惹你爸生气。",
+        textEn: "Don't keep running outside. Try not to make your dad angry.",
         time: "11:22",
         isRead: true,
         status: "read"
@@ -74,14 +82,13 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
     if (currentNodeId === lastProcessedNodeId) return;
     setLastProcessedNodeId(currentNodeId);
 
-    const currentTime = "18:05"; // static cinematic clock style
+    const currentTime = "18:05"; // static clock style
 
     if (currentNodeId === "start") {
-      // Stage 1 mother text message
       setChatHistories((prev) => {
         const mothers = prev["母亲"];
-        const loadedText = "晚上自己解决吃饭。";
-        if (mothers.some((m) => m.text === loadedText)) return prev;
+        const loadedZh = "晚上自己解决吃饭。";
+        if (mothers.some((m) => m.textZh === loadedZh)) return prev;
         return {
           ...prev,
           "母亲": [
@@ -89,7 +96,8 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
             {
               id: `m_start_${Date.now()}`,
               sender: "母亲",
-              text: loadedText,
+              textZh: loadedZh,
+              textEn: "Get dinner sorted yourself tonight.",
               time: currentTime,
               isRead: false,
               status: "delivered"
@@ -101,11 +109,10 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
     }
 
     if (currentNodeId === "node_ch3_library" || currentNodeId === "node_ending_6am") {
-      // Good route triggers A-Kai's library message
       setChatHistories((prev) => {
         const kais = prev["阿凯"];
-        const loadedText = "今晚有个活。来不来？比你那个破兼职赚得多。";
-        if (kais.some((k) => k.text === loadedText)) return prev;
+        const loadedZh = "今晚有个活。来不来？比你那个破兼职赚得多。";
+        if (kais.some((k) => k.textZh === loadedZh)) return prev;
         return {
           ...prev,
           "阿凯": [
@@ -113,7 +120,8 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
             {
               id: `k_lib_${Date.now()}`,
               sender: "阿凯",
-              text: loadedText,
+              textZh: loadedZh,
+              textEn: "Got a job tonight. Coming? It pays way more than that trash part-time of yours.",
               time: "18:30",
               isRead: false,
               status: "delivered"
@@ -125,11 +133,10 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
     }
 
     if (currentNodeId === "node_ending_6am") {
-      // Good ending mother message complete
       setChatHistories((prev) => {
         const mothers = prev["母亲"];
-        const loadedText = "到了记得告诉我。";
-        if (mothers.some((m) => m.text === loadedText)) return prev;
+        const loadedZh = "到了记得告诉我。";
+        if (mothers.some((m) => m.textZh === loadedZh)) return prev;
         return {
           ...prev,
           "母亲": [
@@ -137,7 +144,8 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
             {
               id: `m_end_${Date.now()}`,
               sender: "母亲",
-              text: loadedText,
+              textZh: loadedZh,
+              textEn: "Let me know when you arrive.",
               time: "06:02",
               isRead: false,
               status: "delivered"
@@ -145,7 +153,8 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
             {
               id: `me_end_${Date.now()}`,
               sender: "你",
-              text: "好。",
+              textZh: "好。",
+              textEn: "Okay.",
               time: "06:05",
               isRead: true,
               status: "read"
@@ -157,11 +166,10 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
     }
 
     if (currentNodeId === "node_ch3_blank_time") {
-      // Normal route A-Kai cold message or notifications
       setChatHistories((prev) => {
         const kais = prev["阿凯"];
-        const loadedText = "你是不是早就想丢下我？";
-        if (kais.some((k) => k.text === loadedText)) return prev;
+        const loadedZh = "你是不是早就想丢下我？";
+        if (kais.some((k) => k.textZh === loadedZh)) return prev;
         return {
           ...prev,
           "阿凯": [
@@ -169,7 +177,8 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
             {
               id: `k_blank_${Date.now()}`,
               sender: "阿凯",
-              text: loadedText,
+              textZh: loadedZh,
+              textEn: "Did you always plan to leave me behind?",
               time: "19:40",
               isRead: false,
               status: "delivered"
@@ -225,7 +234,7 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
                 : "bg-slate-950/40 border border-transparent text-slate-500 hover:text-slate-300"
             }`}
           >
-            阿凯
+            {isEn ? "Akai" : "阿凯"}
             {kaiUnread > 0 && (
               <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full animate-ping" />
             )}
@@ -239,7 +248,7 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
                 : "bg-slate-950/40 border border-transparent text-slate-500 hover:text-slate-300"
             }`}
           >
-            母亲
+            {isEn ? "Mother" : "母亲"}
             {momUnread > 0 && (
               <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full animate-ping" />
             )}
@@ -247,7 +256,7 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
         </div>
 
         <div className="text-[10px] font-mono text-slate-500">
-          信号: 4G 极佳
+          {isEn ? "Signal: 4G Strong" : "信号: 4G 极佳"}
         </div>
       </div>
 
@@ -255,19 +264,20 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
       <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-gradient-to-b from-slate-950 to-slate-900">
         <div className="text-center">
           <span className="text-[10px] font-mono text-slate-600 bg-slate-950/50 px-2 py-0.5 rounded border border-slate-800/60 shadow">
-            今日 18:05
+            {isEn ? "Today " : "今日 "}18:05
           </span>
         </div>
 
         {chatHistories[activeContact].map((msg) => {
           const isMe = msg.sender === "你";
+          const senderName = msg.sender === "你" ? (isEn ? "You" : "你") : (msg.sender === "阿凯" ? (isEn ? "Akai" : "阿凯") : (isEn ? "Mother" : "母亲"));
           return (
             <div
               key={msg.id}
               className={`flex flex-col max-w-[85%] ${isMe ? "ml-auto items-end" : "mr-auto items-start"}`}
             >
               <div className="flex items-center gap-1 mb-0.5">
-                <span className="text-[9px] font-bold text-slate-500 capitalize">{msg.sender}</span>
+                <span className="text-[9px] font-bold text-slate-500 capitalize">{senderName}</span>
                 <span className="text-[8px] text-slate-600 font-mono">{msg.time}</span>
               </div>
 
@@ -280,12 +290,12 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
                     : "bg-slate-900 border border-slate-800 text-slate-300 rounded-tl-none font-sans shadow"
                 }`}
               >
-                {msg.text}
+                {isEn ? msg.textEn : msg.textZh}
               </div>
 
               {isMe && (
                 <div className="flex items-center gap-0.5 mt-0.5 text-[8px] text-slate-500 font-mono">
-                  <span>已读</span>
+                  <span>{isEn ? "Read" : "已读"}</span>
                   <CheckCheck className="w-2.5 h-2.5 text-blue-500" />
                 </div>
               )}
@@ -293,15 +303,17 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
           );
         })}
 
-        {/* Story context helper overlay if user is texting in manual narrative */}
+        {/* Story context helper overlay */}
         {activeSpeaker && activeSpeaker === activeContact && (
           <div className="flex flex-col max-w-[85%] mr-auto items-start animate-pulse">
             <div className="flex items-center gap-1 mb-0.5">
-              <span className="text-[9px] font-bold text-slate-500">{activeSpeaker}</span>
-              <span className="text-[8px] text-slate-600 font-mono">正在输入...</span>
+              <span className="text-[9px] font-bold text-slate-500">
+                {activeContact === "阿凯" ? (isEn ? "Akai" : "阿凯") : (isEn ? "Mother" : "母亲")}
+              </span>
+              <span className="text-[8px] text-slate-600 font-mono">{isEn ? "Typing..." : "正在输入..."}</span>
             </div>
             <div className="bg-slate-900/60 border border-dashed border-slate-700/60 p-2.5 rounded-xl rounded-tl-none text-xs text-slate-400 italic">
-              对话正在发生于游戏中央，请参看视觉小说面板。
+              {isEn ? "Conversation active on dialogue pane." : "对话正在发生于游戏中央，请参看视觉小说面板。"}
             </div>
           </div>
         )}
@@ -310,7 +322,7 @@ export const SmartPhone: React.FC<SmartPhoneProps> = ({
       {/* Fake Chat Input Bar */}
       <div className="bg-slate-950 border-t border-slate-850 p-2.5 flex items-center gap-2 relative z-10 select-none">
         <div className="flex-1 h-8 rounded-lg bg-slate-900 border border-slate-800 px-2.5 text-[11px] text-slate-500 flex items-center justify-between pointer-events-none">
-          <span>《灰区》通过主剧情选择发送消息</span>
+          <span>{isEn ? "Respond through VN options." : "《灰区》通过主剧情选择发送消息"}</span>
           <Info className="w-3.5 h-3.5 text-slate-600" />
         </div>
         <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-500 pointer-events-none">
